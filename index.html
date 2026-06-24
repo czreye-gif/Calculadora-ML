@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1e7e34">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Calc ML">
+<title>Calculadora ML</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f4f5f7; color: #1a1a1a; }
+  input, button, select { font-family: inherit; }
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 12px 14px calc(40px + env(safe-area-inset-bottom)); min-height: 100vh; }
+  h1 { font-size: 19px; margin: 4px 0 2px; }
+  .sub { font-size: 13px; color: #888; margin: 0 0 16px; }
+  .card { background: #fff; border: 1px solid #e6e8eb; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .cardtitle { font-size: 13px; font-weight: 700; color: #666; text-transform: uppercase; letter-spacing: .03em; margin: 0 0 14px; }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  label.lbl { font-size: 13px; color: #555; margin-bottom: 6px; display: block; font-weight: 600; }
+  .hint { font-size: 11px; color: #999; margin-top: 4px; line-height: 1.4; }
+  input.num { width: 100%; padding: 14px; border: 1px solid #cfd4da; border-radius: 10px; font-size: 16px; background: #fff; }
+  input.num:focus { outline: none; border-color: #1e7e34; }
+  .pairfields { display: flex; gap: 10px; }
+  .pairfields > div { flex: 1; }
+  .verdict { position: sticky; top: 0; z-index: 5; }
+  .vtitle { font-size: 18px; font-weight: 800; }
+  .vsub { font-size: 13px; opacity: .85; margin-bottom: 10px; }
+  .metrics { display: flex; gap: 10px; }
+  .metric { flex: 1; }
+  .mlabel { font-size: 11px; color: #777; }
+  .mval { font-size: 18px; font-weight: 800; }
+  .typebtns { display: flex; gap: 8px; }
+  .tbtn { flex: 1; padding: 13px 8px; border-radius: 10px; font-size: 14px; cursor: pointer; border: 1px solid #cfd4da; background: #fff; color: #444; line-height: 1.4; }
+  .tbtn small { font-size: 12px; opacity: .8; }
+  .tbtn.active { border: 2px solid #1e7e34; background: #e8f5e9; color: #1e7e34; font-weight: 700; }
+  .tbtn.dim { opacity: .5; }
+  .tog { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 14px; border: 1px solid #cfd4da; border-radius: 10px; background: #fff; font-size: 15px; color: #333; cursor: pointer; margin-bottom: 14px; text-align: left; }
+  .knob { width: 46px; height: 28px; border-radius: 14px; background: #ccc; position: relative; flex-shrink: 0; transition: background .15s; }
+  .knob.on { background: #1e7e34; }
+  .knob::after { content:""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .knob.on::after { left: 21px; }
+  .ghost { width: 100%; padding: 13px; border-radius: 10px; border: 1px solid #cfd4da; background: #fff; font-size: 15px; color: #333; cursor: pointer; margin-bottom: 14px; }
+  .line { display: flex; justify-content: space-between; padding: 9px 0; font-size: 15px; border-bottom: 1px solid #f0f0f0; }
+  .line span:first-child { color: #555; }
+  .line span:last-child { font-weight: 600; }
+  .line .neg { color: #c0392b; }
+  .line .pos { color: #1e7e34; }
+  .total { display: flex; justify-content: space-between; padding-top: 12px; font-size: 16px; font-weight: 800; }
+  .note { font-size: 11px; color: #999; margin-top: 8px; line-height: 1.5; }
+  .aviso { background: #fff8e1; border: 1px solid #f0d264; border-radius: 10px; padding: 12px; font-size: 13px; color: #7a5c00; margin-bottom: 14px; line-height: 1.5; }
+  .infoflow { background: #eef4fb; border: 1px solid #cfe0f2; border-radius: 10px; padding: 12px 14px; margin-bottom: 0; }
+  .infoflow .il { display: flex; justify-content: space-between; padding: 5px 0; font-size: 14px; }
+  .infoflow .il span:first-child { color:#4a6a8a; }
+  .infoflow .il span:last-child { font-weight: 700; color: #2c5282; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Calculadora ML · Jorge</h1>
+  <p class="sub">Rentabilidad real con ISR de Plataformas Tecnológicas</p>
+
+  <div class="card verdict" id="verdict">
+    <div class="vtitle" id="vtitle"></div>
+    <div class="vsub" id="vsub"></div>
+    <div class="metrics">
+      <div class="metric"><div class="mlabel">Utilidad neta</div><div class="mval" id="mUtil"></div></div>
+      <div class="metric"><div class="mlabel">Margen real</div><div class="mval" id="mMargen"></div></div>
+      <div class="metric"><div class="mlabel">ISR aparta</div><div class="mval" id="mIsr"></div></div>
+    </div>
+  </div>
+
+  <div class="aviso" id="avisoTasa"></div>
+
+  <div class="card">
+    <p class="cardtitle">Producto</p>
+    <div class="field">
+      <label class="lbl">Precio de venta (con IVA incluido)</label>
+      <input class="num" id="precioVenta" type="number" inputmode="decimal" value="499">
+      <div class="hint">El precio que ve el comprador en ML. El IVA va incluido aquí.</div>
+    </div>
+    <div class="field">
+      <label class="lbl">Costo del producto</label>
+      <input class="num" id="costoProducto" type="number" inputmode="decimal" value="200">
+    </div>
+    <div class="field">
+      <label class="lbl">Tipo de publicación</label>
+      <div class="typebtns">
+        <button class="tbtn active" data-tipo="clasica">Clásica<br><small>13.5%</small></button>
+        <button class="tbtn" data-tipo="premium">Premium (MSI)<br><small>18.5%</small></button>
+      </div>
+    </div>
+    <div class="field">
+      <label class="lbl">Comisión % exacta de tu categoría (opcional)</label>
+      <input class="num" id="comisionCustom" type="number" inputmode="decimal" placeholder="ej. 14.5">
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="cardtitle">Costos de venta</p>
+    <button class="tog" data-toggle="envio"><span>Ofrezco envío gratis</span><span class="knob on" id="kEnvio"></span></button>
+    <div class="field" id="envioField">
+      <label class="lbl">Costo de envío que absorbo</label>
+      <input class="num" id="costoEnvio" type="number" inputmode="decimal" value="95">
+    </div>
+    <div class="pairfields">
+      <div class="field"><label class="lbl">Empaque</label><input class="num" id="costoEmpaque" type="number" inputmode="decimal" value="10"></div>
+      <div class="field"><label class="lbl">Otros</label><input class="num" id="otrosCostos" type="number" inputmode="decimal" value="0"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="cardtitle">Impuestos</p>
+    <div class="field">
+      <label class="lbl">Tasa efectiva de ISR (de la anual)</label>
+      <div class="pairfields">
+        <div style="flex:2"><input class="num" id="tasaIsr" type="number" inputmode="decimal" value="13.82"></div>
+        <div style="flex:1"><input class="num" id="anioTasa" type="number" inputmode="numeric" value="2025"></div>
+      </div>
+      <div class="hint">% sobre la utilidad. Año del que salió la tasa. Recalcula tras cada anual: ISR del ejercicio ÷ utilidad fiscal.</div>
+    </div>
+    <div class="field">
+      <label class="lbl">Retención de ISR que aplica la plataforma (%)</label>
+      <input class="num" id="tasaRetIsr" type="number" inputmode="decimal" value="2.5">
+      <div class="hint">Informativo de flujo. La anual 2025 de Jorge muestra 1% real para venta de bienes; ajusta si confirmas.</div>
+    </div>
+  </div>
+
+  <button class="ghost" id="btnDesglose">Ver desglose completo ▼</button>
+  <div class="card hidden" id="desglose"></div>
+
+  <div class="card hidden" id="flowCard">
+    <p class="cardtitle">Flujo de IVA e ISR (no afecta utilidad)</p>
+    <div class="infoflow" id="flowBox"></div>
+    <div class="note" id="flowNote"></div>
+  </div>
+
+  <p class="note">El IVA no es costo: se cobra al comprador y se entera/acredita. Jorge suele salir con IVA a favor. El ISR sí se provisiona sobre la utilidad con la tasa efectiva real de su anual.</p>
+</div>
+
+<script>
+  var TIPOS = { clasica: 0.135, premium: 0.185 };
+  var TRAMOS = [ {max:149,c:30}, {max:199,c:35}, {max:299,c:40}, {max:Infinity,c:0} ];
+  var IVA = 0.16;
+  var state = { tipo:"clasica", envio:true, desglose:false };
+
+  var fmt = function(n){ return new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",minimumFractionDigits:2}).format(isFinite(n)?n:0); };
+  var pct = function(n){ return (n*100).toFixed(1)+"%"; };
+  var val = function(id){ var x=parseFloat(document.getElementById(id).value); return isNaN(x)?0:x; };
+
+  function calc(){
+    var pvc = val("precioVenta");          // precio con IVA incluido
+    var base = pvc / (1+IVA);              // base sin IVA (ingreso real de Jorge)
+    var ivaTrasladado = pvc - base;
+    var costo = val("costoProducto");
+    var empaque = val("costoEmpaque"), otros = val("otrosCostos");
+    var custom = document.getElementById("comisionCustom").value;
+    var rate = (custom!=="" && !isNaN(parseFloat(custom))) ? parseFloat(custom)/100 : TIPOS[state.tipo];
+    // comision ML se calcula sobre el precio con IVA; la comision lleva su propio IVA (costo real)
+    var comisionBase = pvc*rate;
+    var comision = comisionBase*(1+IVA);
+    var t = TRAMOS.find(function(x){return pvc<=x.max;}); var cargoFijo = t?t.c:0;
+    var envio = state.envio ? val("costoEnvio") : 0;
+
+    // utilidad operativa: ingreso SIN iva menos costos. costo y gastos asumidos sin IVA acreditable por simplicidad de margen.
+    var costosOperativos = costo + comision + cargoFijo + envio + empaque + otros;
+    var utilidadAntesIsr = base - costosOperativos;
+
+    var tasaIsr = val("tasaIsr")/100;
+    var provIsr = utilidadAntesIsr > 0 ? utilidadAntesIsr * tasaIsr : 0;
+    var utilidadNeta = utilidadAntesIsr - provIsr;
+    var margen = base>0 ? utilidadNeta/base : 0;
+
+    // flujo informativo
+    var retIsr = pvc * (val("tasaRetIsr")/100);
+    var ivaRetenido = ivaTrasladado * 0.5; // plataforma retiene 50% del IVA
+
+    return { pvc:pvc, base:base, ivaTrasladado:ivaTrasladado, ivaRetenido:ivaRetenido,
+      costo:costo, comision:comision, rate:rate, cargoFijo:cargoFijo, envio:envio, empaque:empaque, otros:otros,
+      utilidadAntesIsr:utilidadAntesIsr, provIsr:provIsr, utilidadNeta:utilidadNeta, margen:margen, retIsr:retIsr };
+  }
+
+  function render(){
+    var r = calc();
+    var marginal = r.utilidadNeta>0 && r.margen<0.12;
+    var v;
+    if(r.utilidadNeta<=0) v={txt:"No conviene",sub:"Pierdes dinero tras ISR",color:"#c0392b",bg:"#fdecea"};
+    else if(marginal) v={txt:"Margen bajo",sub:"Apenas deja tras ISR",color:"#9a7400",bg:"#fff8e1"};
+    else v={txt:"Conviene vender",sub:"Margen sano tras ISR",color:"#1e7e34",bg:"#e8f5e9"};
+
+    var vd = document.getElementById("verdict");
+    vd.style.background=v.bg; vd.style.border="1px solid "+v.color+"33";
+    document.getElementById("vtitle").textContent=v.txt;
+    document.getElementById("vtitle").style.color=v.color;
+    document.getElementById("vsub").textContent=v.sub;
+    document.getElementById("vsub").style.color=v.color;
+    var mu=document.getElementById("mUtil"); mu.textContent=fmt(r.utilidadNeta); mu.style.color=v.color;
+    var mm=document.getElementById("mMargen"); mm.textContent=pct(r.margen); mm.style.color=v.color;
+    document.getElementById("mIsr").textContent=fmt(r.provIsr);
+
+    // aviso de año
+    var anio = val("anioTasa");
+    var ahora = new Date().getFullYear();
+    var av = document.getElementById("avisoTasa");
+    if(anio>0 && anio < ahora){
+      av.style.display="block";
+      av.innerHTML = "⚠️ La tasa efectiva de ISR es de "+anio+". Ya estamos en "+ahora+": recalcula con la anual más reciente (ISR del ejercicio ÷ utilidad fiscal) y actualiza el campo.";
+    } else { av.style.display="none"; }
+
+    if(state.desglose){
+      var rows="";
+      var line=function(c,v2,cls){ return '<div class="line"><span>'+c+'</span><span class="'+(cls||'')+'">'+(cls==='neg'?'−':'')+fmt(v2)+'</span></div>'; };
+      rows+=line("Precio con IVA",r.pvc,"");
+      rows+=line("(−) IVA trasladado 16%",r.ivaTrasladado,"neg");
+      rows+='<div class="line"><span><b>Ingreso sin IVA (base)</b></span><span><b>'+fmt(r.base)+'</b></span></div>';
+      rows+=line("Costo del producto",r.costo,"neg");
+      rows+=line("Comisión ML ("+pct(r.rate)+" +IVA)",r.comision,"neg");
+      if(r.cargoFijo>0) rows+=line("Cargo fijo (precio bajo)",r.cargoFijo,"neg");
+      if(r.envio>0) rows+=line("Envío gratis",r.envio,"neg");
+      if(r.empaque>0) rows+=line("Empaque",r.empaque,"neg");
+      if(r.otros>0) rows+=line("Otros",r.otros,"neg");
+      rows+='<div class="line"><span><b>Utilidad antes de ISR</b></span><span><b>'+fmt(r.utilidadAntesIsr)+'</b></span></div>';
+      rows+=line("(−) Provisión ISR ("+pct(val("tasaIsr")/100)+")",r.provIsr,"neg");
+      rows+='<div class="total"><span>Utilidad neta</span><span style="color:'+v.color+'">'+fmt(r.utilidadNeta)+'</span></div>';
+      document.getElementById("desglose").innerHTML=rows;
+      document.getElementById("desglose").classList.remove("hidden");
+
+      // flujo
+      var fb = document.getElementById("flowBox");
+      fb.innerHTML =
+        '<div class="il"><span>IVA que cobras al comprador</span><span>'+fmt(r.ivaTrasladado)+'</span></div>'+
+        '<div class="il"><span>IVA que retiene la plataforma (50%)</span><span>'+fmt(r.ivaRetenido)+'</span></div>'+
+        '<div class="il"><span>IVA que declaras tú (el otro 50%)</span><span>'+fmt(r.ivaTrasladado-r.ivaRetenido)+'</span></div>'+
+        '<div class="il"><span>ISR que retiene la plataforma</span><span>'+fmt(r.retIsr)+'</span></div>';
+      document.getElementById("flowNote").textContent =
+        "Estos montos entran y salen como impuesto, no son costo del producto. El ISR retenido es anticipo a cuenta de tu anual.";
+      document.getElementById("flowCard").classList.remove("hidden");
+    } else {
+      document.getElementById("desglose").classList.add("hidden");
+      document.getElementById("flowCard").classList.add("hidden");
+    }
+  }
+
+  ["precioVenta","costoProducto","comisionCustom","costoEnvio","costoEmpaque","otrosCostos","tasaIsr","anioTasa","tasaRetIsr"].forEach(function(id){
+    var el=document.getElementById(id);
+    el.addEventListener("input",render);
+    el.addEventListener("focus",function(){ el.select(); });
+  });
+  document.querySelectorAll(".tbtn").forEach(function(b){
+    b.addEventListener("click",function(){
+      state.tipo=b.dataset.tipo;
+      document.querySelectorAll(".tbtn").forEach(function(x){x.classList.toggle("active",x===b);});
+      render();
+    });
+  });
+  var customEl=document.getElementById("comisionCustom");
+  customEl.addEventListener("input",function(){
+    var dim = customEl.value!=="";
+    document.querySelectorAll(".tbtn").forEach(function(x){x.classList.toggle("dim",dim);});
+  });
+  document.querySelectorAll(".tog").forEach(function(b){
+    b.addEventListener("click",function(){
+      var k=b.dataset.toggle; state[k]=!state[k];
+      document.getElementById("kEnvio").classList.toggle("on",state.envio);
+      document.getElementById("envioField").classList.toggle("hidden",!state.envio);
+      render();
+    });
+  });
+  document.getElementById("btnDesglose").addEventListener("click",function(){
+    state.desglose=!state.desglose;
+    this.textContent=state.desglose?"Ocultar desglose ▲":"Ver desglose completo ▼";
+    render();
+  });
+  render();
+</script>
+</body>
+</html>
