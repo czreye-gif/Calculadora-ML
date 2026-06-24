@@ -40,6 +40,8 @@
   .tbtn small { font-size: 12px; opacity: .8; }
   .tbtn.active { border: 2px solid #1e7e34; background: #e8f5e9; color: #1e7e34; font-weight: 700; }
   .tbtn.dim { opacity: .5; }
+  .ivabtn { flex: 1; padding: 10px 8px; border-radius: 10px; font-size: 14px; cursor: pointer; border: 1px solid #cfd4da; background: #fff; color: #444; font-weight: 600; }
+  .ivabtn.active { border: 2px solid #1e7e34; background: #e8f5e9; color: #1e7e34; }
   .tog { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 14px; border: 1px solid #cfd4da; border-radius: 10px; background: #fff; font-size: 15px; color: #333; cursor: pointer; margin-bottom: 14px; text-align: left; }
   .knob { width: 46px; height: 28px; border-radius: 14px; background: #ccc; position: relative; flex-shrink: 0; transition: background .15s; }
   .knob.on { background: #1e7e34; }
@@ -88,6 +90,11 @@
     <div class="field">
       <label class="lbl">Costo del producto</label>
       <input class="num" id="costoProducto" type="number" inputmode="decimal" value="200">
+      <div class="typebtns" style="margin-top:8px">
+        <button class="ivabtn active" data-iva="sin">Sin IVA</button>
+        <button class="ivabtn" data-iva="con">Incluye IVA</button>
+      </div>
+      <div class="hint">Si incluye IVA, se le quita el 16% para usar el costo neto (Jorge lo acredita).</div>
     </div>
     <div class="field">
       <label class="lbl">Tipo de publicación</label>
@@ -148,7 +155,7 @@
   var TIPOS = { clasica: 0.135, premium: 0.185 };
   var TRAMOS = [ {max:149,c:30}, {max:199,c:35}, {max:299,c:40}, {max:Infinity,c:0} ];
   var IVA = 0.16;
-  var state = { tipo:"clasica", envio:true, desglose:false };
+  var state = { tipo:"clasica", envio:true, desglose:false, costoIva:"sin" };
 
   var fmt = function(n){ return new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",minimumFractionDigits:2}).format(isFinite(n)?n:0); };
   var pct = function(n){ return (n*100).toFixed(1)+"%"; };
@@ -158,7 +165,8 @@
     var pvc = val("precioVenta");          // precio con IVA incluido
     var base = pvc / (1+IVA);              // base sin IVA (ingreso real de Jorge)
     var ivaTrasladado = pvc - base;
-    var costo = val("costoProducto");
+    var costoInput = val("costoProducto");
+    var costo = state.costoIva==="con" ? costoInput/(1+IVA) : costoInput;
     var empaque = val("costoEmpaque"), otros = val("otrosCostos");
     var custom = document.getElementById("comisionCustom").value;
     var rate = (custom!=="" && !isNaN(parseFloat(custom))) ? parseFloat(custom)/100 : TIPOS[state.tipo];
@@ -219,7 +227,7 @@
       rows+=line("Precio con IVA",r.pvc,"");
       rows+=line("(−) IVA trasladado 16%",r.ivaTrasladado,"neg");
       rows+='<div class="line"><span><b>Ingreso sin IVA (base)</b></span><span><b>'+fmt(r.base)+'</b></span></div>';
-      rows+=line("Costo del producto",r.costo,"neg");
+      rows+=line("Costo del producto"+(state.costoIva==="con"?" (neto, sin IVA)":""),r.costo,"neg");
       rows+=line("Comisión ML ("+pct(r.rate)+" +IVA)",r.comision,"neg");
       if(r.cargoFijo>0) rows+=line("Cargo fijo (precio bajo)",r.cargoFijo,"neg");
       if(r.envio>0) rows+=line("Envío gratis",r.envio,"neg");
@@ -256,6 +264,13 @@
     b.addEventListener("click",function(){
       state.tipo=b.dataset.tipo;
       document.querySelectorAll(".tbtn").forEach(function(x){x.classList.toggle("active",x===b);});
+      render();
+    });
+  });
+  document.querySelectorAll(".ivabtn").forEach(function(b){
+    b.addEventListener("click",function(){
+      state.costoIva=b.dataset.iva;
+      document.querySelectorAll(".ivabtn").forEach(function(x){x.classList.toggle("active",x===b);});
       render();
     });
   });
