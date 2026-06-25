@@ -212,13 +212,18 @@
     var mm=document.getElementById("mMargen"); mm.textContent=pct(r.margen); mm.style.color=v.color;
     document.getElementById("mIsr").textContent=fmt(r.provIsr);
 
-    // aviso de año
+    // aviso de año: la anual del ejercicio X se presenta hasta el 30 de abril del año X+1.
+    // Por tanto la tasa del ejercicio "anio" deja de ser la más reciente solo cuando
+    // ya se presentó la anual del ejercicio (anio+1), es decir a partir del 1-mayo-(anio+2).
     var anio = val("anioTasa");
-    var ahora = new Date().getFullYear();
+    var hoy = new Date();
     var av = document.getElementById("avisoTasa");
-    if(anio>0 && anio < ahora){
+    // fecha de corte: 1 de mayo del año (anio+2). getMonth() es 0-indexado: mayo = 4.
+    var corte = new Date(anio+2, 4, 1);
+    if(anio>0 && hoy >= corte){
+      var ejercicioNuevo = anio+1; // el ejercicio cuya anual ya debió presentarse
       av.style.display="block";
-      av.innerHTML = "⚠️ La tasa efectiva de ISR es de "+anio+". Ya estamos en "+ahora+": recalcula con la anual más reciente (ISR del ejercicio ÷ utilidad fiscal) y actualiza el campo.";
+      av.innerHTML = "⚠️ La tasa efectiva es del ejercicio "+anio+". Ya se presentó (o debió presentarse) la anual "+ejercicioNuevo+": recalcula con ella (ISR del ejercicio ÷ utilidad fiscal) y actualiza la tasa y el año.";
     } else { av.style.display="none"; }
 
     if(state.desglose){
