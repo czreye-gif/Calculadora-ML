@@ -28,6 +28,16 @@
   input.num:focus { outline: none; border-color: #2c7be5; }
   input.num.cap { background: #eaf2fd; border-color: #8fb8e8; }
   input.num.cap:focus { border-color: #2c7be5; background: #fff; }
+  .modeswitch { display: flex; gap: 8px; margin-bottom: 14px; }
+  .modebtn { flex: 1; padding: 12px 8px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; border: 1px solid #cfd4da; background: #fff; color: #555; line-height: 1.3; }
+  .modebtn small { font-size: 11px; font-weight: 500; opacity: .75; }
+  .modebtn.active { border: 2px solid #2c7be5; background: #eaf2fd; color: #2c7be5; }
+  .suffixwrap { position: relative; }
+  .suffixwrap .num { padding-right: 38px; }
+  .suffix { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; font-weight: 700; color: #7a8694; pointer-events: none; }
+  .prefixwrap { position: relative; }
+  .prefixwrap .num { padding-left: 30px; }
+  .prefix { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; font-weight: 700; color: #7a8694; pointer-events: none; }
   .cfgcard { background: #f0f1f3; border: 1px solid #dde0e4; }
   .cfgrow { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; border-bottom: 1px solid #e2e4e8; }
   .cfgrow:last-of-type { border-bottom: none; }
@@ -37,12 +47,23 @@
   .pairfields { display: flex; gap: 10px; }
   .pairfields > div { flex: 1; }
   .verdict { position: sticky; top: 0; z-index: 5; }
-  .vtitle { font-size: 18px; font-weight: 800; }
-  .vsub { font-size: 13px; opacity: .85; margin-bottom: 10px; }
+  .vtop { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .vutil-wrap { flex: 1; min-width: 0; }
+  .vutil-label { font-size: 12px; color: #777; font-weight: 600; margin-bottom: 2px; }
+  .vutil { font-size: 38px; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+  .vtag { flex-shrink: 0; font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 999px; white-space: nowrap; margin-top: 2px; }
   .metrics { display: flex; gap: 10px; }
   .metric { flex: 1; }
   .mlabel { font-size: 11px; color: #777; }
   .mval { font-size: 18px; font-weight: 800; }
+  .qbtn { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; border: none; background: #b0b6be; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; padding: 0; line-height: 1; vertical-align: middle; }
+  .qbtn:active { background: #8a9098; }
+  .edubox { background: #fff; border: 1px solid #cfe0f2; border-left: 4px solid #2c7be5; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .edutitle { font-size: 15px; font-weight: 800; color: #2c5282; margin-bottom: 8px; }
+  .edubox p { font-size: 13.5px; line-height: 1.55; color: #3a3f45; margin: 0 0 10px; }
+  .edubox p.edusmall { font-size: 12px; color: #777; background: #f4f7fb; padding: 9px 11px; border-radius: 8px; margin-bottom: 12px; }
+  .educlose { width: 100%; padding: 11px; border-radius: 9px; border: none; background: #2c7be5; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .educlose:active { background: #245fc0; }
   .typebtns { display: flex; gap: 8px; }
   .ivabtn { flex: 1; padding: 10px 8px; border-radius: 10px; font-size: 14px; cursor: pointer; border: 1px solid #cfd4da; background: #fff; color: #444; font-weight: 600; }
   .ivabtn.active { border: 2px solid #2c7be5; background: #eaf2fd; color: #2c7be5; }
@@ -69,17 +90,45 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Calculadora ML · Jorge</h1>
+  <h1>Calculadora ML · GOMJ6808295BA</h1>
   <p class="sub">Rentabilidad real con ISR de Plataformas Tecnológicas</p>
 
+  <div class="modeswitch">
+    <button class="modebtn active" data-mode="directo">Calcular ganancia<br><small>tengo el precio</small></button>
+    <button class="modebtn" data-mode="inverso">Calcular precio<br><small>quiero un margen</small></button>
+  </div>
+
   <div class="card verdict" id="verdict">
-    <div class="vtitle" id="vtitle"></div>
-    <div class="vsub" id="vsub"></div>
-    <div class="metrics">
-      <div class="metric"><div class="mlabel">Utilidad neta</div><div class="mval" id="mUtil"></div></div>
-      <div class="metric"><div class="mlabel">Margen real</div><div class="mval" id="mMargen"></div></div>
-      <div class="metric"><div class="mlabel">ISR aparta</div><div class="mval" id="mIsr"></div></div>
+    <div class="vtop">
+      <div class="vutil-wrap">
+        <div class="vutil-label" id="vutilLabel">Utilidad neta (ya con ISR)</div>
+        <div class="vutil" id="mUtil"></div>
+      </div>
+      <div class="vtag" id="vtag"></div>
     </div>
+    <div class="metrics" id="metricsDirecto">
+      <div class="metric"><div class="mlabel">Margen real</div><div class="mval" id="mMargen"></div></div>
+      <div class="metric">
+        <div class="mlabel">Guarda para tu Anual <button class="qbtn" id="qIsr" aria-label="¿Qué es esto?">?</button></div>
+        <div class="mval" id="mIsr"></div>
+      </div>
+    </div>
+    <div class="metrics hidden" id="metricsInverso">
+      <div class="metric"><div class="mlabel">Ganancia que te queda</div><div class="mval" id="mUtilInv"></div></div>
+      <div class="metric">
+        <div class="mlabel">Guarda para tu Anual <button class="qbtn" id="qIsr2" aria-label="¿Qué es esto?">?</button></div>
+        <div class="mval" id="mIsrInv"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="edubox hidden" id="eduIsr">
+    <div class="edutitle">💡 ¿Qué es "Guarda para tu Anual"?</div>
+    <p>Cuando vendes, el dinero que te deposita Mercado Libre <b>no es todo tuyo</b>. Una parte de tu ganancia le toca al SAT como ISR, y se paga una vez al año en tu declaración anual (en abril).</p>
+    <p>Este número es justo esa parte: lo que de esta venta deberías <b>apartar desde hoy</b> para tu impuesto anual.</p>
+    <p><b>¿Por qué te conviene saberlo y guardarlo?</b> Si cada venta apartas su parte (por ejemplo, a una cuenta o sobre aparte), cuando llegue abril el dinero ya está listo y no te cae de sorpresa. Quien no lo hace, suele llevarse un buen susto al ver lo que debe pagar de golpe.</p>
+    <p class="edusmall">En pocas palabras: la utilidad neta de arriba ya descuenta esto. Aquí solo te recordamos cuánto de esa cuenta era “para Hacienda”, para que no te lo gastes sin querer.</p>
+    <button class="educlose" id="eduClose">Entendido</button>
   </div>
 
   <div class="aviso" id="avisoTasa"></div>
@@ -87,14 +136,22 @@
   <div class="card">
     <p class="cardtitle">Producto</p>
     <div class="caphint">🔵 Los campos en azul son los que tú llenas</div>
-    <div class="field">
+    <div class="field hidden" id="fieldMargen">
+      <label class="lbl">Margen que quiero ganar (%)</label>
+      <div class="suffixwrap">
+        <input class="num cap" id="margenObjetivo" type="number" inputmode="decimal" placeholder="ej. 25" value="25">
+        <span class="suffix">%</span>
+      </div>
+      <div class="hint">Tu ganancia neta deseada, ya descontando comisión, envío e ISR. La app te dirá a qué precio publicar.</div>
+    </div>
+    <div class="field" id="fieldPrecio">
       <label class="lbl">Precio de venta (con IVA incluido)</label>
-      <input class="num cap" id="precioVenta" type="number" inputmode="decimal" value="499">
+      <div class="prefixwrap"><span class="prefix">$</span><input class="num cap" id="precioVenta" type="number" inputmode="decimal" value="499"></div>
       <div class="hint">El precio que ve el comprador en ML. El IVA va incluido aquí.</div>
     </div>
     <div class="field">
       <label class="lbl">Costo del producto</label>
-      <input class="num cap" id="costoProducto" type="number" inputmode="decimal" value="200">
+      <div class="prefixwrap"><span class="prefix">$</span><input class="num cap" id="costoProducto" type="number" inputmode="decimal" value="200"></div>
       <div class="typebtns" style="margin-top:8px">
         <button class="ivabtn active" data-iva="sin">Sin IVA</button>
         <button class="ivabtn" data-iva="con">Incluye IVA</button>
@@ -103,7 +160,10 @@
     </div>
     <div class="field">
       <label class="lbl">Comisión que te muestra ML (%)</label>
-      <input class="num cap" id="comisionCustom" type="number" inputmode="decimal" placeholder="ej. 19.5" value="16">
+      <div class="suffixwrap">
+        <input class="num cap" id="comisionCustom" type="number" inputmode="decimal" placeholder="ej. 19.5" value="16">
+        <span class="suffix">%</span>
+      </div>
       <div class="hint">Es el % que ML te enseña al publicar el producto. Cópialo tal cual: ya incluye IVA.</div>
     </div>
   </div>
@@ -113,20 +173,12 @@
     <button class="tog" data-toggle="envio"><span>Ofrezco envío gratis</span><span class="knob on" id="kEnvio"></span></button>
     <div class="field" id="envioField">
       <label class="lbl">Costo de envío que absorbo</label>
-      <input class="num cap" id="costoEnvio" type="number" inputmode="decimal" value="95">
+      <div class="prefixwrap"><span class="prefix">$</span><input class="num cap" id="costoEnvio" type="number" inputmode="decimal" value="95"></div>
     </div>
     <div class="pairfields">
-      <div class="field"><label class="lbl">Empaque</label><input class="num cap" id="costoEmpaque" type="number" inputmode="decimal" value="10"></div>
-      <div class="field"><label class="lbl">Otros</label><input class="num cap" id="otrosCostos" type="number" inputmode="decimal" value="0"></div>
+      <div class="field"><label class="lbl">Empaque</label><div class="prefixwrap"><span class="prefix">$</span><input class="num cap" id="costoEmpaque" type="number" inputmode="decimal" value="10"></div></div>
+      <div class="field"><label class="lbl">Otros</label><div class="prefixwrap"><span class="prefix">$</span><input class="num cap" id="otrosCostos" type="number" inputmode="decimal" value="0"></div></div>
     </div>
-  </div>
-
-  <div class="card cfgcard">
-    <p class="cardtitle">⚙️ Configuración fiscal · uso del contador</p>
-    <div class="cfgrow"><span>Tasa efectiva de ISR</span><span id="cfgTasa"></span></div>
-    <div class="cfgrow"><span>Ejercicio de la tasa</span><span id="cfgAnio"></span></div>
-    <div class="cfgrow"><span>Retención ISR plataforma</span><span id="cfgRet"></span></div>
-    <div class="hint" style="margin-top:10px">Estos datos los configura tu contador en el código tras cada anual. No se editan desde aquí para evitar errores.</div>
   </div>
 
   <button class="ghost" id="btnDesglose">Ver desglose completo ▼</button>
@@ -138,27 +190,145 @@
     <div class="note" id="flowNote"></div>
   </div>
 
+  <div class="card cfgcard">
+    <p class="cardtitle">⚙️ Configuración fiscal</p>
+    <div class="cfgrow"><span>Tasa efectiva de ISR</span><span id="cfgTasa"></span></div>
+    <div class="cfgrow"><span>Referencia</span><span id="cfgAnio"></span></div>
+    <div class="cfgrow"><span>Retención ISR plataforma</span><span id="cfgRet"></span></div>
+    <div class="hint" style="margin-top:10px">Estos datos los configura tu contador en el código. No se editan desde aquí para evitar errores.</div>
+  </div>
+
   <p class="note">El IVA no es costo: se cobra al comprador y se entera/acredita. Jorge suele salir con IVA a favor. El ISR sí se provisiona sobre la utilidad con la tasa efectiva real de su anual.</p>
 </div>
 
 <script>
   /* ============================================================
-     CONFIGURACIÓN FISCAL — editar solo aquí tras cada anual
+     CONFIGURACIÓN FISCAL — editar solo aquí
      ------------------------------------------------------------
-     TASA_ISR_EFECTIVA: ISR del ejercicio ÷ utilidad fiscal (en %).
-       De la anual 2025 de Jorge: 36,693 ÷ 265,493 = 13.82%
-     EJERCICIO_TASA: año del que salió la tasa (ej. 2025).
-     RET_ISR_PLATAFORMA: % que ML retiene de ISR (informativo de flujo).
-     Tras presentar la anual de cada año, actualiza estos 3 valores.
+     TASA_ISR_EFECTIVA: % de ISR que se aparta sobre la utilidad de
+     cada producto. Hoy se captura a mano; ver más abajo la lógica
+     para automatizar su cálculo.
+
+       >> TASA EN USO: 16.5% — PROYECTADA para el ejercicio 2026.
+          NO es la de la anual 2025 (esa fue 13.82% = 36,693/265,493).
+          Se proyectó porque los provisionales ene-may 2026 muestran a
+          Jorge rumbo a ~1.18 MDP de ingreso y ~399 mil de utilidad
+          fiscal, nivel que cae en un escalón más alto del Art. 152
+          LISR (tasa efectiva proyectada ~16.5%).
+          Criterio: medir a futuro y ser conservador, para no inflar la
+          utilidad por producto y evitar sobreventa con margen irreal.
+
+       >> AL CERRAR/ACTUALIZAR: ver "METODOLOGÍA" abajo.
+
+     EJERCICIO_TASA: ejercicio de referencia de la tasa.
+     ES_PROYECCION: true = estimada a futuro; false = real de una anual ya presentada.
+     RET_ISR_PLATAFORMA: % que ML retiene de ISR (informativo de flujo, NO causación).
+
+     ============================================================
+     METODOLOGÍA PARA CALCULAR LA TASA PROYECTADA  (PARA AUTOMATIZAR)
+     ------------------------------------------------------------
+     Nota para el próximo programador (probablemente nosotros mismos):
+
+     OBJETIVO: estimar la tasa efectiva de ISR del ejercicio EN CURSO
+     antes de que termine, para apartar el ISR correcto en cada venta.
+     La idea: el dato firme de la anual recién cerrada dice "dónde
+     estuvo"; las ventas del año en curso dicen "hacia dónde va"; la
+     combinación da la tasa a usar.
+
+     CUÁNDO SE RECALCULA: cada año, al presentar la anual del ejercicio
+     que cerró (≈ abril). Ej.: en abril 2027 se cierra la anual 2026 y
+     en ese momento ya se llevan ventas de ene/feb/mar 2027.
+
+     INSUMOS (los sube el contador; NO se piden al usuario final):
+       A) Declaración ANUAL del periodo cerrado (ejercicio N-1):
+            - ingresos_anual      (ingresos del ejercicio)
+            - utilidad_anual      (utilidad / base gravable)
+            - isr_anual           (ISR del ejercicio conforme a tarifa)
+       B) Papeles de trabajo del AÑO EN CURSO (ejercicio N), acumulados
+          hasta el último mes con cifras:
+            - ventas_acum         (ingresos acumulados ene..mes)
+            - gasto_acum          (gasto deducible acumulado; en la
+                                   práctica se obtiene del IVA acreditable
+                                   de los papeles: gasto = IVA_acred / 0.16)
+            - meses_transcurridos (1..12, los que ya tienen cifras)
+
+     PASOS DEL CÁLCULO:
+       1) Anualizar ventas del año en curso:
+            ventas_proy = ventas_acum / meses_transcurridos * 12
+       2) Margen fiscal del año EN CURSO (preferente, es el más actual):
+            margen_curso = (ventas_acum - gasto_acum) / ventas_acum
+          (si aún no hubiera papeles del año en curso, usar como respaldo
+           el margen de la anual cerrada: utilidad_anual / ingresos_anual)
+       3) Utilidad fiscal proyectada:
+            utilidad_proy = ventas_proy * margen_curso
+       4) ISR sobre utilidad_proy con la tarifa anual vigente del
+          Art. 152 LISR (función isrTarifa152 abajo). Mantener la tabla
+          ACTUALIZADA cada año (el SAT publica los límites/cuotas).
+       5) Tasa efectiva proyectada:
+            tasa_proy = isrTarifa152(utilidad_proy) / utilidad_proy * 100
+       6) Cargar tasa_proy en TASA_ISR_EFECTIVA, EJERCICIO_TASA = N,
+          ES_PROYECCION = true.
+
+     VALIDACIÓN: comparar tasa_proy contra la tasa real de la anual N-1
+     (isr_anual/utilidad_anual). Si la proyección sube respecto al año
+     anterior, es coherente con mayores ventas (escalón más alto del 152).
+     Si baja, revisar que las ventas del año en curso vengan a la baja.
+
+     SESGO DELIBERADO: ante la duda, redondear la tasa HACIA ARRIBA. Es
+     preferible apartar de más y que sobre, a apartar de menos y que en
+     la anual aparezca un saldo a cargo no previsto (efecto boomerang:
+     margen inflado -> precios bajos -> más volumen -> más pérdida).
+
+     La función isrTarifa152() y la tabla TARIFA_152 ya están abajo,
+     listas para cuando se automatice el paso 4.
      ============================================================ */
-  var TASA_ISR_EFECTIVA = 13.82;
-  var EJERCICIO_TASA     = 2025;
+  var TASA_ISR_EFECTIVA = 16.5;   // proyección 2026 (ver nota arriba)
+  var EJERCICIO_TASA     = 2026;  // ejercicio proyectado
+  var ES_PROYECCION      = true;  // true = estimada a futuro; false = real de una anual ya presentada
   var RET_ISR_PLATAFORMA = 2.5;
   /* ============================================================ */
 
+  /* Tarifa anual del Art. 152 LISR (ejercicio 2025; ACTUALIZAR cada año).
+     Cada tramo: [límite_inferior, cuota_fija, % sobre excedente].
+     Usada por isrTarifa152() para el paso 4 de la metodología de arriba.
+     Hoy no se llama en el flujo del usuario; queda lista para automatizar. */
+  var TARIFA_152 = [
+    [0.01,        0.00,       0.0192],
+    [8952.50,     171.88,     0.0640],
+    [75984.56,    4461.94,    0.1088],
+    [133536.08,   10723.55,   0.1600],
+    [155229.81,   14194.54,   0.1792],
+    [185852.58,   19682.13,   0.2136],
+    [374837.89,   60049.40,   0.2352],
+    [590796.00,   110842.74,  0.3000],
+    [1127926.85,  271981.99,  0.3200],
+    [1503902.47,  392294.17,  0.3400],
+    [4511707.38,  1414947.85, 0.3500]
+  ];
+  function isrTarifa152(base){
+    if(base<=0) return 0;
+    var t = TARIFA_152[0];
+    for(var i=TARIFA_152.length-1;i>=0;i--){ if(base>=TARIFA_152[i][0]){ t=TARIFA_152[i]; break; } }
+    return t[1] + (base - t[0]) * t[2];
+  }
+  /* Cálculo de tasa proyectada (pasos 1-5). Listo para usar cuando se
+     automatice; hoy TASA_ISR_EFECTIVA se fija a mano arriba.
+     Devuelve la tasa efectiva proyectada en %. */
+  function calcularTasaProyectada(p){
+    // p = { ventas_acum, gasto_acum, meses_transcurridos,
+    //       ingresos_anual, utilidad_anual }  (ver INSUMOS arriba)
+    var ventas_proy = p.ventas_acum / p.meses_transcurridos * 12;
+    var margen_curso = (p.ventas_acum > 0)
+        ? (p.ventas_acum - p.gasto_acum) / p.ventas_acum
+        : (p.utilidad_anual / p.ingresos_anual); // respaldo: anual cerrada
+    var utilidad_proy = ventas_proy * margen_curso;
+    if(utilidad_proy <= 0) return 0;
+    return isrTarifa152(utilidad_proy) / utilidad_proy * 100;
+  }
+
   var TRAMOS = [ {max:149,c:30}, {max:199,c:35}, {max:299,c:40}, {max:Infinity,c:0} ];
   var IVA = 0.16;
-  var state = { envio:true, desglose:false, costoIva:"sin" };
+  var state = { envio:true, desglose:false, costoIva:"sin", mode:"directo" };
 
   var fmt = function(n){ return new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",minimumFractionDigits:2}).format(isFinite(n)?n:0); };
   var pct = function(n){ return (n*100).toFixed(1)+"%"; };
@@ -166,39 +336,65 @@
 
   // Pintar los valores de configuración (solo lectura)
   document.getElementById("cfgTasa").textContent = TASA_ISR_EFECTIVA.toFixed(2)+"%";
-  document.getElementById("cfgAnio").textContent = EJERCICIO_TASA;
+  document.getElementById("cfgAnio").textContent = ES_PROYECCION
+      ? ("Proyección "+EJERCICIO_TASA)
+      : ("Anual "+EJERCICIO_TASA);
   document.getElementById("cfgRet").textContent  = RET_ISR_PLATAFORMA+"%";
 
   function calc(){
-    var pvc = val("precioVenta");          // precio con IVA incluido
-    var base = pvc / (1+IVA);              // base sin IVA (ingreso real de Jorge)
-    var ivaTrasladado = pvc - base;
     var costoInput = val("costoProducto");
     var costo = state.costoIva==="con" ? costoInput/(1+IVA) : costoInput;
     var empaque = val("costoEmpaque"), otros = val("otrosCostos");
     var custom = document.getElementById("comisionCustom").value;
     var rate = (custom!=="" && !isNaN(parseFloat(custom))) ? parseFloat(custom)/100 : 0;
-    // La tasa que ML muestra YA incluye IVA. Se aplica directa sobre el precio con IVA.
+    var envio = state.envio ? val("costoEnvio") : 0;
+    var tasaIsr = TASA_ISR_EFECTIVA/100;
+
+    var pvc;            // precio con IVA
+    var inverso_imposible = false;
+
+    if(state.mode==="inverso"){
+      // MODO INVERSO: dado el margen objetivo, despejar el precio.
+      // margen = neta/base ; neta = uai*(1-tasaIsr) ; uai = base - costos
+      // comision = pvc*rate = base*(1+IVA)*rate ; base = pvc/(1+IVA)
+      // => base = K / [ (1 - (1+IVA)*rate) - margenObj/(1-tasaIsr) ]
+      //   con K = costo + cargoFijo + envio + empaque + otros
+      // cargoFijo depende del precio (tramos), así que iteramos.
+      var margenObj = val("margenObjetivo")/100;
+      var cargoFijo = 0;
+      for(var i=0;i<6;i++){
+        var K = costo + cargoFijo + envio + empaque + otros;
+        var denom = (1 - (1+IVA)*rate) - margenObj/(1-tasaIsr);
+        if(denom<=0){ inverso_imposible = true; break; }
+        var base_i = K/denom;
+        pvc = base_i*(1+IVA);
+        var ti = TRAMOS.find(function(x){return pvc<=x.max;});
+        cargoFijo = ti?ti.c:0;
+      }
+      if(inverso_imposible) pvc = 0;
+    } else {
+      pvc = val("precioVenta");
+    }
+
+    var base = pvc / (1+IVA);
+    var ivaTrasladado = pvc - base;
     var comision = pvc*rate;
     var t = TRAMOS.find(function(x){return pvc<=x.max;}); var cargoFijo = t?t.c:0;
-    var envio = state.envio ? val("costoEnvio") : 0;
 
-    // utilidad operativa: ingreso SIN iva menos costos. costo y gastos asumidos sin IVA acreditable por simplicidad de margen.
     var costosOperativos = costo + comision + cargoFijo + envio + empaque + otros;
     var utilidadAntesIsr = base - costosOperativos;
 
-    var tasaIsr = TASA_ISR_EFECTIVA/100;
     var provIsr = utilidadAntesIsr > 0 ? utilidadAntesIsr * tasaIsr : 0;
     var utilidadNeta = utilidadAntesIsr - provIsr;
     var margen = base>0 ? utilidadNeta/base : 0;
 
-    // flujo informativo
     var retIsr = pvc * (RET_ISR_PLATAFORMA/100);
-    var ivaRetenido = ivaTrasladado * 0.5; // plataforma retiene 50% del IVA
+    var ivaRetenido = ivaTrasladado * 0.5;
 
     return { pvc:pvc, base:base, ivaTrasladado:ivaTrasladado, ivaRetenido:ivaRetenido,
       costo:costo, comision:comision, rate:rate, cargoFijo:cargoFijo, envio:envio, empaque:empaque, otros:otros,
-      utilidadAntesIsr:utilidadAntesIsr, provIsr:provIsr, utilidadNeta:utilidadNeta, margen:margen, retIsr:retIsr };
+      utilidadAntesIsr:utilidadAntesIsr, provIsr:provIsr, utilidadNeta:utilidadNeta, margen:margen, retIsr:retIsr,
+      inverso_imposible:inverso_imposible };
   }
 
   function render(){
@@ -207,38 +403,78 @@
     //   rojo:    pierde dinero o margen < 10%
     //   amarillo: 10% a 20%
     //   verde:   > 20%
+    // Semáforo por margen real (después de ISR), calibrado conservador:
+    //   rojo:    pierde o margen < 12% (frágil: una devolución/reclamo lo vuelve pérdida)
+    //   amarillo: 12% a 25% (deja, pero vigilar; bajo el promedio del negocio ~28%)
+    //   verde:   > 25% (sí mejora el negocio)
     var v;
-    if(r.utilidadNeta<=0)
-      v={txt:"No conviene",sub:"Pierdes dinero tras ISR",color:"#c0392b",bg:"#fdecea"};
-    else if(r.margen<0.10)
-      v={txt:"No conviene",sub:"Margen muy bajo tras ISR",color:"#c0392b",bg:"#fdecea"};
-    else if(r.margen<0.20)
-      v={txt:"Margen medio",sub:"Deja, pero con cuidado",color:"#9a7400",bg:"#fff8e1"};
+    if(state.mode==="inverso" && r.inverso_imposible){
+      v={tag:"No alcanza",color:"#c0392b",bg:"#fdecea"};
+    } else if(r.utilidadNeta<=0)
+      v={tag:"No conviene",color:"#c0392b",bg:"#fdecea"};
+    else if(r.margen<0.12)
+      v={tag:"Margen bajo",color:"#c0392b",bg:"#fdecea"};
+    else if(r.margen<0.25)
+      v={tag:"Margen medio",color:"#9a7400",bg:"#fff8e1"};
     else
-      v={txt:"Conviene vender",sub:"Margen sano tras ISR",color:"#1e7e34",bg:"#e8f5e9"};
+      v={tag:"Margen sano",color:"#1e7e34",bg:"#e8f5e9"};
 
     var vd = document.getElementById("verdict");
     vd.style.background=v.bg; vd.style.border="1px solid "+v.color+"33";
-    document.getElementById("vtitle").textContent=v.txt;
-    document.getElementById("vtitle").style.color=v.color;
-    document.getElementById("vsub").textContent=v.sub;
-    document.getElementById("vsub").style.color=v.color;
-    var mu=document.getElementById("mUtil"); mu.textContent=fmt(r.utilidadNeta); mu.style.color=v.color;
-    var mm=document.getElementById("mMargen"); mm.textContent=pct(r.margen); mm.style.color=v.color;
-    document.getElementById("mIsr").textContent=fmt(r.provIsr);
+    var tag=document.getElementById("vtag");
+    tag.textContent=v.tag;
+    tag.style.color=v.color;
+    tag.style.background=v.color+"1f";
 
-    // aviso de año: la anual del ejercicio X se presenta hasta el 30 de abril del año X+1.
-    // Por tanto la tasa del ejercicio "anio" deja de ser la más reciente solo cuando
-    // ya se presentó la anual del ejercicio (anio+1), es decir a partir del 1-mayo-(anio+2).
+    var label = document.getElementById("vutilLabel");
+    var mu = document.getElementById("mUtil");
+
+    if(state.mode==="inverso"){
+      // Protagonista: el precio sugerido a publicar
+      document.getElementById("metricsDirecto").classList.add("hidden");
+      document.getElementById("metricsInverso").classList.remove("hidden");
+      if(r.inverso_imposible){
+        label.textContent="Precio sugerido";
+        mu.textContent="—";
+        mu.style.color=v.color;
+        document.getElementById("mUtilInv").textContent="—";
+        document.getElementById("mIsrInv").textContent="—";
+      } else {
+        label.textContent="Publica a este precio";
+        mu.textContent=fmt(r.pvc);
+        mu.style.color=v.color;
+        document.getElementById("mUtilInv").textContent=fmt(r.utilidadNeta);
+        document.getElementById("mUtilInv").style.color=v.color;
+        document.getElementById("mIsrInv").textContent=fmt(r.provIsr);
+      }
+    } else {
+      // Protagonista: la utilidad neta
+      document.getElementById("metricsDirecto").classList.remove("hidden");
+      document.getElementById("metricsInverso").classList.add("hidden");
+      label.textContent="Utilidad neta (ya con ISR)";
+      mu.textContent=fmt(r.utilidadNeta); mu.style.color=v.color;
+      document.getElementById("mMargen").textContent=pct(r.margen);
+      document.getElementById("mMargen").style.color=v.color;
+      document.getElementById("mIsr").textContent=fmt(r.provIsr);
+    }
+
+    // Aviso de recálculo. Dos casos:
+    //  - PROYECCIÓN del ejercicio X: la anual X se presenta el 30-abr-(X+1).
+    //    En cuanto exista esa anual real, hay que sustituir la proyección por el dato real.
+    //    Corte: 1-mayo-(X+1).
+    //  - ANUAL REAL del ejercicio X: sigue siendo la más reciente hasta que se presente
+    //    la anual del ejercicio (X+1), es decir 30-abr-(X+2). Corte: 1-mayo-(X+2).
     var anio = EJERCICIO_TASA;
     var hoy = new Date();
     var av = document.getElementById("avisoTasa");
-    // fecha de corte: 1 de mayo del año (anio+2). getMonth() es 0-indexado: mayo = 4.
-    var corte = new Date(anio+2, 4, 1);
+    var corte = ES_PROYECCION ? new Date(anio+1, 4, 1) : new Date(anio+2, 4, 1);
     if(anio>0 && hoy >= corte){
-      var ejercicioNuevo = anio+1; // el ejercicio cuya anual ya debió presentarse
       av.style.display="block";
-      av.innerHTML = "⚠️ La tasa efectiva es del ejercicio "+anio+". Ya se presentó (o debió presentarse) la anual "+ejercicioNuevo+": recalcula con ella (ISR del ejercicio ÷ utilidad fiscal) y actualiza la tasa y el año.";
+      if(ES_PROYECCION){
+        av.innerHTML = "⚠️ La tasa en uso es una PROYECCIÓN del ejercicio "+anio+". Ya debió presentarse la anual "+anio+" real: sustituye la proyección por la tasa real (ISR del ejercicio ÷ utilidad fiscal) y pon ES_PROYECCION=false.";
+      } else {
+        av.innerHTML = "⚠️ La tasa efectiva es de la anual "+anio+". Ya debió presentarse la anual "+(anio+1)+": recalcula con ella (ISR del ejercicio ÷ utilidad fiscal) y actualiza la tasa y el año.";
+      }
     } else { av.style.display="none"; }
 
     if(state.desglose){
@@ -275,7 +511,7 @@
     }
   }
 
-  ["precioVenta","costoProducto","comisionCustom","costoEnvio","costoEmpaque","otrosCostos"].forEach(function(id){
+  ["precioVenta","margenObjetivo","costoProducto","comisionCustom","costoEnvio","costoEmpaque","otrosCostos"].forEach(function(id){
     var el=document.getElementById(id);
     el.addEventListener("input",render);
     el.addEventListener("focus",function(){ el.select(); });
@@ -299,6 +535,27 @@
     state.desglose=!state.desglose;
     this.textContent=state.desglose?"Ocultar desglose ▲":"Ver desglose completo ▼";
     render();
+  });
+  document.querySelectorAll(".modebtn").forEach(function(b){
+    b.addEventListener("click",function(){
+      state.mode=b.dataset.mode;
+      document.querySelectorAll(".modebtn").forEach(function(x){x.classList.toggle("active",x===b);});
+      // alternar campos: precio (directo) vs margen objetivo (inverso)
+      document.getElementById("fieldPrecio").classList.toggle("hidden", state.mode==="inverso");
+      document.getElementById("fieldMargen").classList.toggle("hidden", state.mode==="directo");
+      render();
+    });
+  });
+  document.getElementById("qIsr").addEventListener("click",function(){
+    document.getElementById("eduIsr").classList.remove("hidden");
+    document.getElementById("eduIsr").scrollIntoView({behavior:"smooth",block:"nearest"});
+  });
+  document.getElementById("qIsr2").addEventListener("click",function(){
+    document.getElementById("eduIsr").classList.remove("hidden");
+    document.getElementById("eduIsr").scrollIntoView({behavior:"smooth",block:"nearest"});
+  });
+  document.getElementById("eduClose").addEventListener("click",function(){
+    document.getElementById("eduIsr").classList.add("hidden");
   });
   render();
 </script>
